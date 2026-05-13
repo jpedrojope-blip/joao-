@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>João Pedro — Full Stack Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Outfit:wght@200;300;400;500;600&family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ink:     #000000;
+  --paper:   #f0ede8;
+  --warm:    #d4c9b8;
+  --mid:     #6b6560;
+  --accent:  #c8a96e;
+  --line:    rgba(240,237,232,0.08);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: 'Outfit', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ─── CURSOR ─── */
+#cur {
+  position: fixed; z-index: 9999;
+  width: 8px; height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%,-50%);
+  transition: width .25s, height .25s;
+  mix-blend-mode: difference;
+}
+#cur-o {
+  position: fixed; z-index: 9998;
+  width: 32px; height: 32px;
+  border: 1px solid rgba(200,169,110,.35);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%,-50%);
+}
+
+/* ─── PROGRESS ─── */
+#progress {
+  position: fixed; top: 0; left: 0;
+  height: 1px;
+  background: var(--accent);
+  z-index: 9999;
+  transition: width .08s linear;
+}
+
+/* ─── NAV ─── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 500;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 36px 72px;
+  transition: padding .4s, background .4s, border-color .4s;
+  border-bottom: 1px solid transparent;
+}
+nav.stuck {
+  padding: 20px 72px;
+  background: rgba(0,0,0,.94);
+  backdrop-filter: blur(16px);
+  border-color: var(--line);
+}
+.nav-mark {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px; font-weight: 600;
+  letter-spacing: .05em;
+  color: var(--paper);
+}
+.nav-mark sup {
+  font-size: 9px; letter-spacing: .2em;
+  color: var(--accent); vertical-align: super;
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 300;
+}
+.nav-items {
+  display: flex; gap: 48px; list-style: none;
+}
+.nav-items a {
+  font-size: 11px; letter-spacing: .22em; text-transform: uppercase;
+  color: var(--mid); text-decoration: none; font-weight: 400;
+  transition: color .3s;
+}
+.nav-items a:hover { color: var(--paper); }
+.nav-wa {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px; letter-spacing: .12em;
+  color: var(--accent);
+  text-decoration: none;
+  border: 1px solid rgba(200,169,110,.28);
+  padding: 10px 22px;
+  transition: all .3s;
+  display: flex; align-items: center; gap: 8px;
+  cursor: none;
+}
+.nav-wa:hover { background: rgba(200,169,110,.08); border-color: var(--accent); }
+
+/* ─── HERO ─── */
+#hero {
+  min-height: 100vh;
+  display: flex; align-items: center;
+  padding: 0 72px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-h-lines {
+  position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background-image: repeating-linear-gradient(
+    180deg,
+    transparent 0px,
+    transparent 79px,
+    rgba(240,237,232,0.02) 79px,
+    rgba(240,237,232,0.02) 80px
+  );
+}
+
+.hero-inner {
+  position: relative; z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 480px;
+  align-items: center;
+  width: 100%; max-width: 1440px; margin: 0 auto;
+  padding-top: 80px;
+}
+
+.hero-left { padding-right: 80px; }
+
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 10px;
+  margin-bottom: 40px;
+  opacity: 0; animation: aUp .7s .1s forwards;
+}
+.hero-tag-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.hero-tag span {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; letter-spacing: .3em; text-transform: uppercase;
+  color: var(--accent); font-weight: 300;
+}
+
+.hero-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(64px, 8.5vw, 120px);
+  font-weight: 300; line-height: .9;
+  letter-spacing: -.01em; color: var(--paper);
+  margin-bottom: 44px;
+  opacity: 0; animation: aUp .9s .2s forwards;
+}
+.hero-name .surname {
+  display: block; font-weight: 600;
+  font-style: italic;
+}
+
+.hero-sub {
+  font-size: 15px; line-height: 1.85;
+  color: rgba(240,237,232,.5);
+  max-width: 480px; margin-bottom: 14px; font-weight: 300;
+  opacity: 0; animation: aUp .9s .35s forwards;
+}
+.hero-micro {
+  font-size: 13px; line-height: 1.9;
+  color: rgba(240,237,232,.28);
+  max-width: 440px; margin-bottom: 56px;
+  opacity: 0; animation: aUp .9s .48s forwards;
+}
+
+.hero-btns {
+  display: flex; gap: 16px;
+  opacity: 0; animation: aUp .9s .6s forwards;
+}
+.btn-solid {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px; letter-spacing: .18em; text-transform: uppercase;
+  color: #000; background: var(--paper);
+  padding: 16px 38px; text-decoration: none;
+  display: inline-block; cursor: none;
+  transition: background .3s;
+}
+.btn-solid:hover { background: var(--accent); }
+.btn-line {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--paper); background: transparent;
+  border: 1px solid rgba(240,237,232,.18);
+  padding: 16px 38px; text-decoration: none;
+  display: inline-block; cursor: none;
+  transition: border-color .3s, color .3s;
+}
+.btn-line:hover { border-color: var(--accent); color: var(--accent); }
+
+/* CHARACTER */
+.hero-right {
+  position: relative; height: 580px;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; animation: aFade 1.2s .5s forwards;
+}
+
+.char-frame {
+  width: 400px;
+  height: 500px;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+  border: 1px solid rgba(240,237,232,0.1);
+  position: relative;
+  transform: translateY(0) rotate(0);
+  transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.char-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: linear-gradient(135deg, rgba(240,237,232,0.2) 0%, rgba(240,237,232,0) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.char-frame::after {
+  content: '';
+  position: absolute;
+  bottom: -30px; left: 50%; transform: translateX(-50%);
+  width: 250px; height: 60px;
+  background: radial-gradient(ellipse, rgba(200,169,110,.25) 0%, transparent 70%);
+  filter: blur(20px);
+  animation: breathe 5s ease-in-out infinite;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.char-frame:hover {
+  transform: translateY(-15px) rotate(2deg);
+  box-shadow: 0 40px 80px rgba(0,0,0,0.8), 0 0 40px rgba(200,169,110, 0.2);
+}
+
+.char-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: relative; z-index: 1;
+}
+
+/* ─── DIVIDER ─── */
+.div { width: 100%; height: 1px; background: var(--line); }
+
+/* ─── SECTIONS ─── */
+.s { max-width: 1440px; margin: 0 auto; padding: 130px 72px; }
+
+.lbl {
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 70px;
+}
+.lbl-bar { width: 28px; height: 1px; background: var(--accent); }
+.lbl span {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; letter-spacing: .35em; text-transform: uppercase;
+  color: var(--accent); font-weight: 300;
+}
+.lbl-num {
+  margin-left: auto;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; color: rgba(240,237,232,.12); letter-spacing: .1em;
+}
+
+/* ─── SCROLL SIDE ANIMATIONS ─── */
+.from-l {
+  opacity: 0;
+  transform: translateX(-90px);
+  transition: opacity 1s cubic-bezier(.16,1,.3,1), transform 1s cubic-bezier(.16,1,.3,1);
+}
+.from-r {
+  opacity: 0;
+  transform: translateX(90px);
+  transition: opacity 1s cubic-bezier(.16,1,.3,1), transform 1s cubic-bezier(.16,1,.3,1);
+}
+.from-b {
+  opacity: 0;
+  transform: translateY(50px);
+  transition: opacity 1s cubic-bezier(.16,1,.3,1), transform 1s cubic-bezier(.16,1,.3,1);
+}
+.on { opacity: 1 !important; transform: translate(0) !important; }
+
+.d1 { transition-delay: .05s !important; }
+.d2 { transition-delay: .15s !important; }
+.d3 { transition-delay: .25s !important; }
+.d4 { transition-delay: .35s !important; }
+.d5 { transition-delay: .45s !important; }
+.d6 { transition-delay: .55s !important; }
+.d7 { transition-delay: .65s !important; }
+
+/* ─── SOBRE ─── */
+.sobre-wrap {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 110px; align-items: start;
+}
+.sobre-h {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(36px, 4vw, 56px);
+  font-weight: 300; line-height: 1.1; color: var(--paper); margin-bottom: 50px;
+}
+.sobre-h em { font-style: italic; font-weight: 600; color: var(--accent); }
+
+.sobre-p {
+  font-size: 15px; line-height: 1.95;
+  color: rgba(240,237,232,.5);
+  margin-bottom: 22px; font-weight: 300;
+}
+.sobre-p strong { color: rgba(240,237,232,.85); font-weight: 400; }
+
+.sobre-nums {
+  display: flex; flex-direction: column;
+  gap: 1px; background: var(--line); margin-top: 56px;
+}
+.sn-item {
+  background: #000; padding: 26px 0;
+  display: flex; align-items: baseline; gap: 12px;
+}
+.sn-n {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 50px; font-weight: 600; line-height: 1; color: var(--paper);
+}
+.sn-n sup { font-size: 20px; color: var(--accent); }
+.sn-l {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--mid);
+}
+
+/* ─── ESPECIALIDADES ─── */
+.esp-header {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  margin-bottom: 72px;
+}
+.esp-h {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(36px, 4vw, 54px);
+  font-weight: 300; line-height: 1.1; color: var(--paper);
+}
+.esp-desc {
+  font-size: 13px; color: var(--mid);
+  max-width: 240px; line-height: 1.8; text-align: right;
+}
+
+.skills-list { display: flex; flex-direction: column; }
+.skill-row {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  align-items: center; gap: 40px;
+  padding: 30px 0;
+  border-bottom: 1px solid var(--line);
+  cursor: none;
+  transition: padding-left .45s cubic-bezier(.16,1,.3,1);
+}
+.skill-row:first-child { border-top: 1px solid var(--line); }
+.skill-row:hover { padding-left: 22px; }
+.skill-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; letter-spacing: .15em;
+  color: rgba(240,237,232,.18); font-weight: 300;
+}
+.skill-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px; font-weight: 400; color: var(--paper);
+  transition: color .3s;
+}
+.skill-row:hover .skill-name { color: var(--accent); }
+.skill-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--mid); font-weight: 300; transition: color .3s;
+}
+.skill-row:hover .skill-tag { color: var(--accent); }
+
+/* ─── PROJETOS ─── */
+.proj-h {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(36px, 4vw, 54px);
+  font-weight: 300; color: var(--paper); margin-bottom: 72px;
+}
+
+.proj-list { display: flex; flex-direction: column; gap: 2px; }
+
+.proj-item {
+  display: grid; grid-template-columns: 1fr 1fr;
+  min-height: 360px;
+  background: #000; position: relative; overflow: hidden; cursor: none;
+}
+.proj-item:nth-child(even) .proj-info { order: 2; border-right: none; border-left: 1px solid var(--line); }
+.proj-item:nth-child(even) .proj-visual { order: 1; }
+
+.proj-info {
+  padding: 56px 52px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  border-right: 1px solid var(--line); position: relative;
+}
+.proj-info::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 0; background: var(--accent);
+  transition: width .5s cubic-bezier(.16,1,.3,1);
+}
+.proj-item:nth-child(even) .proj-info::before { left: auto; right: 0; }
+.proj-item:hover .proj-info::before { width: 2px; }
+
+.proj-cat {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px; letter-spacing: .35em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 18px;
+}
+.proj-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 38px; font-weight: 400; line-height: 1.15;
+  color: var(--paper); margin-bottom: 18px;
+}
+.proj-desc {
+  font-size: 13px; line-height: 1.85;
+  color: rgba(240,237,232,.38); font-weight: 300;
+  flex-grow: 1; margin-bottom: 32px;
+}
+.proj-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.proj-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px; letter-spacing: .2em; text-transform: uppercase;
+  color: rgba(240,237,232,.2); padding: 6px 12px;
+  border: 1px solid var(--line);
+}
+
+.proj-visual {
+  position: relative; overflow: hidden; background: #060606;
+}
+.proj-visual iframe {
+  position: absolute; top: 0; left: 0;
+  width: 200%; height: 200%;
+  border: none;
+  transform: scale(0.5);
+  transform-origin: top left;
+  pointer-events: none;
+}
+a.proj-item { cursor: none; }
+.pv1 { background: linear-gradient(160deg,#0a0a0a 0%,#0f0e0c 100%); }
+.pv2 { background: linear-gradient(200deg,#080810 0%,#080806 100%); }
+.pv3 { background: linear-gradient(140deg,#0c0a08 0%,#080a0c 100%); }
+.pv4 { background: linear-gradient(180deg,#080808 0%,#0d0c0a 100%); }
+
+.pv-inner {
+  position: absolute; inset: 32px;
+  border: 1px solid rgba(240,237,232,.05);
+  overflow: hidden;
+  transition: transform .8s cubic-bezier(.16,1,.3,1);
+}
+.proj-item:hover .pv-inner { transform: scale(.96); }
+
+.pv-topbar {
+  height: 28px; background: rgba(240,237,232,.03);
+  border-bottom: 1px solid rgba(240,237,232,.04);
+  display: flex; align-items: center; gap: 6px; padding: 0 12px;
+}
+.pv-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(240,237,232,.08); }
+.pv-body { padding: 20px; }
+.pv-line { height: 1px; background: rgba(240,237,232,.04); margin-bottom: 10px; }
+.pv-block { height: 52px; background: rgba(240,237,232,.02); border: 1px solid rgba(240,237,232,.03); margin-bottom: 10px; }
+.pv-arrow {
+  position: absolute; bottom: 48px; right: 48px;
+  width: 44px; height: 44px;
+  border: 1px solid rgba(240,237,232,.1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; color: rgba(240,237,232,.3);
+  opacity: 0; transform: scale(.8); transition: all .35s;
+}
+.proj-item:hover .pv-arrow { opacity: 1; transform: scale(1); }
+
+/* ─── FILOSOFIA ─── */
+#filosofia {
+  padding: 160px 72px;
+  text-align: center; position: relative; overflow: hidden;
+}
+#filosofia::before {
+  content: '';
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: 700px; height: 350px;
+  background: radial-gradient(ellipse, rgba(200,169,110,.04) 0%, transparent 65%);
+  pointer-events: none;
+}
+.fil-inner { max-width: 820px; margin: 0 auto; position: relative; z-index: 1; }
+.fil-open {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 90px; line-height: .7;
+  color: rgba(200,169,110,.12); font-weight: 300;
+  margin-bottom: 30px; display: block;
+}
+.fil-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(28px, 4vw, 50px);
+  font-weight: 300; line-height: 1.4; color: var(--paper); margin-bottom: 48px;
+}
+.fil-text em { font-style: italic; color: var(--accent); }
+.fil-text strong { font-weight: 600; }
+.fil-sig {
+  display: flex; align-items: center; justify-content: center; gap: 20px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; letter-spacing: .3em; text-transform: uppercase;
+  color: rgba(240,237,232,.2);
+}
+.fil-sig-line { width: 48px; height: 1px; background: rgba(240,237,232,.1); }
+
+/* ─── CTA ─── */
+#cta {
+  padding: 180px 72px; text-align: center;
+  position: relative; overflow: hidden;
+  border-top: 1px solid var(--line);
+}
+.cta-super {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; letter-spacing: .38em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 40px; display: block;
+}
+.cta-h {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(44px, 7vw, 88px);
+  font-weight: 300; line-height: 1.05; color: var(--paper); margin-bottom: 28px;
+}
+.cta-h .ghost {
+  font-style: italic;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(240,237,232,.22);
+}
+.cta-sub {
+  font-size: 15px; line-height: 1.8;
+  color: rgba(240,237,232,.35); margin-bottom: 60px;
+}
+.wa-btn {
+  display: inline-flex; align-items: center; gap: 14px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px; letter-spacing: .2em; text-transform: uppercase;
+  color: #000; background: var(--paper);
+  padding: 20px 56px; text-decoration: none;
+  cursor: none; position: relative;
+  transition: background .3s, letter-spacing .3s;
+}
+.wa-btn::after {
+  content: '';
+  position: absolute; inset: -5px;
+  border: 1px solid rgba(200,169,110,.2);
+  transition: inset .35s;
+}
+.wa-btn:hover { background: var(--accent); letter-spacing: .28em; }
+.wa-btn:hover::after { inset: -10px; }
+.wa-icon { font-size: 18px; }
+
+/* ─── FOOTER ─── */
+footer {
+  border-top: 1px solid var(--line);
+  padding: 44px 72px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.f-mark {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px; color: rgba(240,237,232,.2); font-weight: 400;
+}
+.f-links { display: flex; gap: 36px; }
+.f-links a {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; letter-spacing: .2em; text-transform: uppercase;
+  color: rgba(240,237,232,.18); text-decoration: none; cursor: none;
+  transition: color .3s;
+}
+.f-links a:hover { color: var(--accent); }
+.f-copy {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px; color: rgba(240,237,232,.1); letter-spacing: .12em;
+}
+
+/* ─── KEYFRAMES ─── */
+@keyframes aUp {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes aFade {
+  from { opacity: 0; } to { opacity: 1; }
+}
+@keyframes breathe {
+  0%,100% { opacity: .6; transform: translateX(-50%) scaleX(1); }
+  50%      { opacity: 1;  transform: translateX(-50%) scaleX(1.15); }
+}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 960px) {
+  nav { padding: 20px 28px; }
+  nav.stuck { padding: 14px 28px; }
+  .nav-items { display: none; }
+  #hero { padding: 0 28px; }
+  .hero-inner { grid-template-columns: 1fr; padding-top: 110px; gap: 40px; }
+  .hero-left { padding-right: 0; text-align: center; }
+  .hero-tag { justify-content: center; }
+  .hero-sub, .hero-micro { margin-left: auto; margin-right: auto; }
+  .hero-btns { justify-content: center; flex-wrap: wrap; }
+  .hero-right { order: -1; height: auto; margin-bottom: 20px; }
+  .char-frame { width: 320px; height: 420px; margin: 0 auto; }
+  .char-video { width: 100%; height: 100%; }
+  .s { padding: 80px 28px; }
+  #filosofia, #cta { padding: 100px 28px; }
+  footer { padding: 36px 28px; flex-direction: column; gap: 24px; text-align: center; }
+  .f-links { flex-wrap: wrap; justify-content: center; }
+  .sobre-wrap { grid-template-columns: 1fr; gap: 48px; }
+  .esp-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .esp-desc { text-align: left; max-width: 100%; }
+  .proj-item { grid-template-columns: 1fr; min-height: auto; }
+  .proj-item:nth-child(even) .proj-info { order: 0; border-left: none; }
+  .proj-visual { height: 240px; }
+  .skill-row { grid-template-columns: 40px 1fr; }
+  .skill-tag { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<div id="cur"></div>
+<div id="cur-o"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-mark">João Pedro<sup>DEV</sup></div>
+  <ul class="nav-items">
+    <li><a href="#sobre">Sobre</a></li>
+    <li><a href="#especialidades">Especialidades</a></li>
+    <li><a href="#projetos">Projetos</a></li>
+    <li><a href="#filosofia">Filosofia</a></li>
+  </ul>
+  <a href="https://wa.me/5521979576258" target="_blank" class="nav-wa">↗ WhatsApp</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-h-lines"></div>
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-tag">
+        <div class="hero-tag-dot"></div>
+        <span>Full Stack Developer — Rio de Janeiro</span>
+      </div>
+      <h1 class="hero-name">
+        João
+        <span class="surname">Pedro.</span>
+      </h1>
+      <p class="hero-sub">Full Stack Developer focado em experiências digitais, automação e sites que convertem visitantes em clientes.</p>
+      <p class="hero-micro">Crio interfaces modernas, estratégicas e envolventes para marcas que querem chamar atenção, gerar autoridade e transformar visual em resultado.</p>
+      <div class="hero-btns">
+        <a href="#projetos" class="btn-solid">Ver Projetos</a>
+        <a href="https://wa.me/5521979576258" target="_blank" class="btn-line">Falar no WhatsApp</a>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="char-frame" id="charFrame">
+        <video id="charVid" class="char-video" src="character.mp4" autoplay loop muted playsinline></video>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="div"></div>
+
+<!-- SOBRE -->
+<section id="sobre">
+  <div class="s">
+    <div class="sobre-wrap">
+      <div class="from-l">
+        <div class="lbl">
+          <div class="lbl-bar"></div>
+          <span>Sobre Mim</span>
+          <span class="lbl-num">01</span>
+        </div>
+        <h2 class="sobre-h">Construindo o<br><em>futuro</em><br>digital.</h2>
+        <div class="sobre-nums">
+          <div class="sn-item">
+            <div class="sn-n">50<sup>+</sup></div>
+            <div class="sn-l">Projetos entregues</div>
+          </div>
+          <div class="sn-item">
+            <div class="sn-n">5<sup>+</sup></div>
+            <div class="sn-l">Anos de experiência</div>
+          </div>
+          <div class="sn-item">
+            <div class="sn-n">98<sup>%</sup></div>
+            <div class="sn-l">Clientes satisfeitos</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="from-r" style="padding-top: 90px;">
+        <p class="sobre-p">Sou <strong>João Pedro</strong>, desenvolvedor Full Stack apaixonado por criar experiências digitais que vão além do código — que geram impacto real, posicionam marcas e transformam visitantes em clientes.</p>
+        <p class="sobre-p">Trabalho na interseção entre <strong>tecnologia e estratégia</strong>. Cada projeto que entrego é pensado com atenção minuciosa ao detalhe, performance e intenção de negócio.</p>
+        <p class="sobre-p">Minha especialidade é combinar <strong>interfaces sofisticadas com sistemas inteligentes</strong> — seja uma landing page de alta conversão, um sistema de automação ou uma plataforma completa.</p>
+        <p class="sobre-p">Um site bem construído não é despesa. É <strong>o melhor investimento que uma marca pode fazer</strong>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="div"></div>
+
+<!-- ESPECIALIDADES -->
+<section id="especialidades">
+  <div class="s">
+    <div class="esp-header from-b">
+      <div>
+        <div class="lbl" style="margin-bottom: 24px;">
+          <div class="lbl-bar"></div>
+          <span>Especialidades</span>
+          <span class="lbl-num">02</span>
+        </div>
+        <h2 class="esp-h">O que eu<br>faço de melhor.</h2>
+      </div>
+      <p class="esp-desc">Cada habilidade desenvolvida com propósito de gerar resultado real para o seu negócio.</p>
+    </div>
+
+    <div class="skills-list">
+      <div class="skill-row from-l d1"><span class="skill-num">01</span><span class="skill-name">Desenvolvimento Full Stack</span><span class="skill-tag">React · Node.js · APIs</span></div>
+      <div class="skill-row from-r d2"><span class="skill-num">02</span><span class="skill-name">Landing Pages de Conversão</span><span class="skill-tag">CRO · Estratégia</span></div>
+      <div class="skill-row from-l d3"><span class="skill-num">03</span><span class="skill-name">Sites Premium &amp; Portfólios</span><span class="skill-tag">Design · Identidade</span></div>
+      <div class="skill-row from-r d4"><span class="skill-num">04</span><span class="skill-name">Automação de Processos</span><span class="skill-tag">Fluxos · Integrações</span></div>
+      <div class="skill-row from-l d5"><span class="skill-num">05</span><span class="skill-name">UI/UX Design</span><span class="skill-tag">Figma · Prototipagem</span></div>
+      <div class="skill-row from-r d6"><span class="skill-num">06</span><span class="skill-name">Performance &amp; SEO</span><span class="skill-tag">Core Web Vitals · Google</span></div>
+      <div class="skill-row from-l d7"><span class="skill-num">07</span><span class="skill-name">Integrações Inteligentes</span><span class="skill-tag">APIs · Webhooks · IA</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="div"></div>
+
+<!-- PROJETOS -->
+<section id="projetos">
+  <div class="s">
+    <div class="lbl from-b"><div class="lbl-bar"></div><span>Projetos</span><span class="lbl-num">03</span></div>
+    <h2 class="proj-h from-l">Trabalhos<br>Selecionados.</h2>
+
+    <div class="proj-list">
+
+      <a class="proj-item from-l" href="https://jpedrojope-blip.github.io/arquitetura/" target="_blank" style="text-decoration:none;color:inherit;">
+        <div class="proj-info">
+          <div>
+            <div class="proj-cat">Arquitetura · Site Institucional</div>
+            <h3 class="proj-name">Escritório de<br>Arquitetura</h3>
+            <p class="proj-desc">Site institucional premium para escritório de arquitetura, com design sofisticado, galeria de projetos e identidade visual que transmite autoridade e elegância.</p>
+          </div>
+          <div class="proj-meta">
+            <span class="proj-tag">HTML</span><span class="proj-tag">CSS</span><span class="proj-tag">Design</span>
+          </div>
+        </div>
+        <div class="proj-visual pv1" style="position:relative;overflow:hidden;">
+          <iframe src="https://jpedrojope-blip.github.io/arquitetura/" style="width:200%;height:200%;border:none;transform:scale(0.5);transform-origin:top left;pointer-events:none;" loading="lazy" scrolling="no"></iframe>
+          <div class="pv-arrow">↗</div>
+        </div>
+      </a>
+
+      <a class="proj-item from-r" href="https://newgencodeai-ctrl.github.io/NEY-GEN/" target="_blank" style="text-decoration:none;color:inherit;">
+        <div class="proj-info">
+          <div>
+            <div class="proj-cat">Tech & IA · Landing Page</div>
+            <h3 class="proj-name">New Gen<br>Code AI</h3>
+            <p class="proj-desc">Landing page de alto impacto para empresa de tecnologia e inteligência artificial, com visual futurista e estrutura de conversão estratégica.</p>
+          </div>
+          <div class="proj-meta">
+            <span class="proj-tag">HTML</span><span class="proj-tag">CSS</span><span class="proj-tag">IA</span>
+          </div>
+        </div>
+        <div class="proj-visual pv2" style="position:relative;overflow:hidden;">
+          <iframe src="https://newgencodeai-ctrl.github.io/NEY-GEN/" style="width:200%;height:200%;border:none;transform:scale(0.5);transform-origin:top left;pointer-events:none;" loading="lazy" scrolling="no"></iframe>
+          <div class="pv-arrow">↗</div>
+        </div>
+      </a>
+
+      <a class="proj-item from-l" href="https://jpedrojope-blip.github.io/dentista/" target="_blank" style="text-decoration:none;color:inherit;">
+        <div class="proj-info">
+          <div>
+            <div class="proj-cat">Saúde · Site Profissional</div>
+            <h3 class="proj-name">Clínica<br>Odontológica</h3>
+            <p class="proj-desc">Site profissional para clínica odontológica com design clean, geração de confiança e estrutura pensada para converter agendamentos.</p>
+          </div>
+          <div class="proj-meta">
+            <span class="proj-tag">HTML</span><span class="proj-tag">CSS</span><span class="proj-tag">CRO</span>
+          </div>
+        </div>
+        <div class="proj-visual pv3" style="position:relative;overflow:hidden;">
+          <iframe src="https://jpedrojope-blip.github.io/dentista/" style="width:200%;height:200%;border:none;transform:scale(0.5);transform-origin:top left;pointer-events:none;" loading="lazy" scrolling="no"></iframe>
+          <div class="pv-arrow">↗</div>
+        </div>
+      </a>
+
+      <a class="proj-item from-r" href="https://jpedrojope-blip.github.io/barbearia/" target="_blank" style="text-decoration:none;color:inherit;">
+        <div class="proj-info">
+          <div>
+            <div class="proj-cat">Lifestyle · Site Comercial</div>
+            <h3 class="proj-name">Barbearia<br>Premium</h3>
+            <p class="proj-desc">Site comercial para barbearia com identidade visual marcante, galeria de serviços e chamadas para ação que facilitam o agendamento de clientes.</p>
+          </div>
+          <div class="proj-meta">
+            <span class="proj-tag">HTML</span><span class="proj-tag">CSS</span><span class="proj-tag">Design</span>
+          </div>
+        </div>
+        <div class="proj-visual pv4" style="position:relative;overflow:hidden;">
+          <iframe src="https://jpedrojope-blip.github.io/barbearia/" style="width:200%;height:200%;border:none;transform:scale(0.5);transform-origin:top left;pointer-events:none;" loading="lazy" scrolling="no"></iframe>
+          <div class="pv-arrow">↗</div>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<div class="div"></div>
+
+<!-- FILOSOFIA -->
+<section id="filosofia">
+  <div class="fil-inner from-b">
+    <span class="fil-open">"</span>
+    <blockquote class="fil-text">
+      Hoje, um site não é apenas<br>
+      <em>presença digital.</em><br>
+      É posicionamento. É percepção.<br>
+      É a diferença entre ser<br>
+      ignorado ou <strong>lembrado.</strong>
+    </blockquote>
+    <div class="fil-sig">
+      <div class="fil-sig-line"></div>
+      <span>João Pedro — Dev &amp; Estrategista Digital</span>
+      <div class="fil-sig-line"></div>
+    </div>
+  </div>
+</section>
+
+<div class="div"></div>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="from-b">
+    <span class="cta-super">Próximo Projeto</span>
+    <h2 class="cta-h">
+      Seu projeto merece<br>
+      <span class="ghost">mais do que</span><br>
+      um site comum.
+    </h2>
+    <p class="cta-sub">Vamos criar uma experiência digital que realmente gere resultado.</p>
+    <a href="https://wa.me/5521979576258?text=Ol%C3%A1%20Jo%C3%A3o%20Pedro%2C%20vi%20seu%20portf%C3%B3lio%20e%20gostaria%20de%20conversar%20sobre%20um%20projeto." target="_blank" class="wa-btn">
+      Vamos Conversar no WhatsApp
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="f-mark">João Pedro © 2025</div>
+  <div class="f-links">
+    <a href="https://github.com" target="_blank">GitHub</a>
+    <a href="https://linkedin.com" target="_blank">LinkedIn</a>
+    <a href="https://wa.me/5521979576258" target="_blank">WhatsApp</a>
+    <a href="https://instagram.com" target="_blank">Instagram</a>
+  </div>
+  <div class="f-copy">Feito com precisão</div>
+</footer>
+
+<script>
+// ── CURSOR
+const cur=document.getElementById('cur');
+const curO=document.getElementById('cur-o');
+let mx=0,my=0,ox=0,oy=0;
+document.addEventListener('mousemove',e=>{ mx=e.clientX; my=e.clientY; cur.style.left=mx+'px'; cur.style.top=my+'px'; });
+(function tick(){ ox+=(mx-ox)*.1; oy+=(my-oy)*.1; curO.style.left=ox+'px'; curO.style.top=oy+'px'; requestAnimationFrame(tick); })();
+
+document.querySelectorAll('a,button,.skill-row,.proj-item').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ cur.style.width='4px'; cur.style.height='4px'; curO.style.width='56px'; curO.style.height='56px'; });
+  el.addEventListener('mouseleave',()=>{ cur.style.width='8px'; cur.style.height='8px'; curO.style.width='32px'; curO.style.height='32px'; });
+});
+
+// ── NAV + PROGRESS
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>{
+  nav.classList.toggle('stuck',scrollY>50);
+  const pct=(scrollY/(document.body.scrollHeight-innerHeight))*100;
+  document.getElementById('progress').style.width=pct+'%';
+});
+
+// ── CHARACTER MOUSE TRACKING
+const charFrame=document.getElementById('charFrame');
+const charVid=document.getElementById('charVid');
+if(charFrame&&charVid){
+  document.addEventListener('mousemove',e=>{
+    const r=charFrame.getBoundingClientRect();
+    const dx=(e.clientX-(r.left+r.width/2))/innerWidth;
+    const dy=(e.clientY-(r.top+r.height/2))/innerHeight;
+    charVid.style.transform=`translate(${dx*16}px,${dy*10}px)`;
+  });
+}
+
+// ── SCROLL REVEAL — FROM SIDES
+const reveals=document.querySelectorAll('.from-l,.from-r,.from-b');
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('on'); io.unobserve(en.target); } });
+},{threshold:0.08,rootMargin:'0px 0px -60px 0px'});
+reveals.forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
